@@ -1,1 +1,326 @@
-<p> Committed </p>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Canteen | GliTch M0de</title>
+    <style>
+        :root {
+            --primary-red: #e63946;
+            --primary-blue: #1d3557;
+            --light-blue: #457b9d;
+            --bg-white: #f1faee;
+            --text-dark: #1d3557;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-white);
+            color: var(--text-dark);
+            overflow-x: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary-blue), var(--light-blue));
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .food-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1rem;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.05);
+            border-left: 5px solid var(--primary-red);
+            transition: var(--transition);
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        .food-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .food-card h3 {
+            margin-bottom: 0.5rem;
+            color: var(--primary-blue);
+        }
+
+        .price {
+            font-weight: bold;
+            color: var(--primary-red);
+            font-size: 1.2rem;
+            display: block;
+            margin-bottom: 1rem;
+        }
+
+        .add-btn {
+            background-color: var(--primary-blue);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .add-btn:hover {
+            background-color: var(--primary-red);
+        }
+
+        .cart-summary {
+            background: var(--primary-blue);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            position: fixed;
+            bottom: 2rem;
+            width: 90%;
+            max-width: 400px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: none;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            z-index: 99;
+        }
+
+        .place-order-btn {
+            background-color: var(--primary-red);
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-top: 1rem;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            animation: pulse 2s infinite;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 350px;
+            width: 90%;
+            animation: slideUp 0.4s ease-out;
+        }
+
+        .qr-placeholder {
+            width: 200px;
+            height: 200px;
+            background: #eee;
+            margin: 1.5rem auto;
+            border: 8px solid var(--primary-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .qr-placeholder::before {
+            content: 'UPI QR';
+            font-weight: bold;
+            color: #ccc;
+        }
+
+        .payment-done-btn {
+            background-color: #2a9d8f;
+            color: white;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 1rem;
+        }
+
+        .success-state {
+            display: none;
+        }
+
+        .wait-time {
+            color: var(--primary-red);
+            font-size: 2rem;
+            font-weight: 800;
+            margin: 1rem 0;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(100px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+
+        .badge {
+            background: var(--primary-red);
+            padding: 0.2rem 0.6rem;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            float: right;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Smart Canteen</h1>
+    <p>Skip the Queue • Eat Better</p>
+</header>
+
+<div class="container">
+    <h2 style="margin-bottom: 1.5rem; color: var(--primary-blue);">Live Menu</h2>
+    <div class="menu-grid" id="menuGrid"></div>
+</div>
+
+<div class="cart-summary" id="cartSummary">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h3>Your Order</h3>
+        <span id="cartCount">0 Items</span>
+    </div>
+    <p id="cartTotal" style="font-size: 1.3rem; margin: 0.5rem 0;">Total: ₹0</p>
+    <button class="place-order-btn" onclick="openPayment()">Place Order</button>
+</div>
+
+<div class="modal" id="paymentModal">
+    <div class="modal-content">
+        <div id="paymentStep">
+            <h3>Scan & Pay</h3>
+            <p>Scan to pay via UPI</p>
+            <div class="qr-placeholder">
+                <div style="position: absolute; width: 40px; height: 40px; border: 2px solid var(--primary-red); top: 10px; left: 10px; border-right: 0; border-bottom: 0;"></div>
+                <div style="position: absolute; width: 40px; height: 40px; border: 2px solid var(--primary-red); bottom: 10px; right: 10px; border-left: 0; border-top: 0;"></div>
+            </div>
+            <p id="modalAmount" style="font-weight: bold; font-size: 1.2rem;"></p>
+            <button class="payment-done-btn" onclick="confirmPayment()">Payment Completed</button>
+        </div>
+
+        <div id="successStep" class="success-state">
+            <h2 style="color: #2a9d8f;">✔ Order Placed!</h2>
+            <p style="margin-top: 1rem;">Your token number: <b>#SC-402</b></p>
+            <hr style="margin: 1rem 0; opacity: 0.2;">
+            <p>Estimated Wait Time:</p>
+            <div class="wait-time">12 Mins</div>
+            <button class="add-btn" onclick="location.reload()">Back to Menu</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const menuItems = [
+        { id: 1, name: "Paneer Burger", price: 85, stock: "Available" },
+        { id: 2, name: "Masala Dosa", price: 60, stock: "Available" },
+        { id: 3, name: "Veg Grilled Sandwich", price: 50, stock: "Available" },
+        { id: 4, name: "Cold Coffee", price: 40, stock: "Available" },
+        { id: 5, name: "Samosa (Plate)", price: 30, stock: "Available" },
+        { id: 6, name: "Hakaka Noodles", price: 75, stock: "Limited" }
+    ];
+
+    let cart = [];
+    const menuGrid = document.getElementById('menuGrid');
+    const cartSummary = document.getElementById('cartSummary');
+    const cartTotalText = document.getElementById('cartTotal');
+    const cartCountText = document.getElementById('cartCount');
+
+    function initMenu() {
+        menuGrid.innerHTML = menuItems.map(item => `
+            <div class="food-card">
+                <span class="badge">${item.stock}</span>
+                <h3>${item.name}</h3>
+                <span class="price">₹${item.price}</span>
+                <button class="add-btn" onclick="addToCart(${item.id})">Add to Order</button>
+            </div>
+        `).join('');
+    }
+
+    function addToCart(id) {
+        const item = menuItems.find(i => i.id === id);
+        cart.push(item);
+        updateCartUI();
+
+        cartSummary.style.display = 'block';
+        cartSummary.style.animation = 'slideUp 0.3s ease-out';
+    }
+
+    function updateCartUI() {
+        const total = cart.reduce((sum, item) => sum + item.price, 0);
+        cartTotalText.innerText = `Total: ₹${total}`;
+        cartCountText.innerText = `${cart.length} Items`;
+    }
+
+    function openPayment() {
+        const total = cart.reduce((sum, item) => sum + item.price, 0);
+        document.getElementById('modalAmount').innerText = `Amount: ₹${total}`;
+        document.getElementById('paymentModal').style.display = 'flex';
+    }
+
+    function confirmPayment() {
+        document.getElementById('paymentStep').style.display = 'none';
+        document.getElementById('successStep').style.display = 'block';
+    }
+
+    window.onclick = function(event) {
+        const modal = document.getElementById('paymentModal');
+        if (event.target == modal) {
+            modal.style.display = "none";
+        }
+    }
+
+    initMenu();
+</script>
+
+</body>
+</html>
